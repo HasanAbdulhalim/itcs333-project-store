@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — Campus</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body data-page="login">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="utility">
+      <span>Campus pickup</span>
+      <span>A short range for the term</span>
+    </div>
+    <div class="nav">
+      <a class="brand" href="/"><span class="roundel" aria-hidden="true"></span>Campus</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav class="nav-links" id="nav-links">
+        <a href="/">Home</a>
+        <a href="/catalog/">The range</a>
+        <a href="/catalog/?category=1">Stationery</a>
+        <a href="/catalog/?category=2">Electronics</a>
+        <a href="/catalog/?category=3">Books</a>
+      </nav>
+      <div class="nav-account" id="nav-account">
+        <a href="/auth/login.html" aria-current="page">Sign in</a>
+      </div>
+    </div>
+  </header>
+  <div id="error-banner" class="error-banner" role="alert"></div>
+  <main id="main" class="auth-layout">
+    <div class="auth-visual">
+      <img src="/media/hero.jpg" alt="">
+      <p>The campus edition</p>
+    </div>
+    <div class="auth-panel">
+      <form id="auth-form" data-mode="login" novalidate>
+        <h1>Sign in.</h1>
+        <p class="intro">Use the name and password you registered for this store.</p>
+        <div class="field">
+          <label for="username">Name</label>
+          <input id="username" name="username" type="text" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <div class="field-row">
+            <label for="password">Password</label>
+            <button class="show-pass" type="button" data-show-pass="password">Show</button>
+          </div>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-dark" type="submit">Sign in</button>
+        <p class="form-note" id="form-note" role="alert"></p>
+        <p class="switch">New here? <a href="/auth/register.html">Create an account</a></p>
+      </form>
+    </div>
+  </main>
+  <script src="/app.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

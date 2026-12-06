@@ -3,29 +3,123 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Campus Marketplace</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 0; }
-    header { padding: 16px 24px; border-bottom: 2px solid #1a4f8a; }
-    main { padding: 24px; }
-    .error-banner { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c0;
-      padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
-    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card { border: 1px solid #ccc; border-radius: 6px; padding: 12px; }
-  </style>
+  <title>Campus — The campus edition</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
 </head>
-<body>
-  <header>
-    <h1>Campus Marketplace</h1>
-    <nav id="nav"></nav>
+<body data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="utility">
+      <span>Campus pickup</span>
+      <span>A short range for the term</span>
+    </div>
+    <div class="nav">
+      <a class="brand" href="/"><span class="roundel" aria-hidden="true"></span>Campus</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav class="nav-links" id="nav-links">
+        <a href="/" aria-current="page">Home</a>
+        <a href="/catalog/">The range</a>
+        <a href="/catalog/?category=1">Stationery</a>
+        <a href="/catalog/?category=2">Electronics</a>
+        <a href="/catalog/?category=3">Books</a>
+      </nav>
+      <div class="nav-account" id="nav-account">
+        <a href="/auth/login.html">Sign in</a>
+      </div>
+    </div>
   </header>
-  <main>
-    <div id="error-banner" class="error-banner" role="alert"></div>
-    <section id="app">
-      <h2>Products</h2>
-      <div id="product-list" class="products"></div>
+  <div id="error-banner" class="error-banner" role="alert"></div>
+  <main id="main">
+    <section class="hero">
+      <img src="/media/hero.jpg" alt="Over-ear headphones in warm light">
+      <div class="hero-scrim"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">The campus edition</p>
+        <h1>Quiet hours, clear work.</h1>
+        <p class="lede">Five pieces for the term. Stationery, electronics, and books — priced plainly, stocked on campus.</p>
+        <div class="hero-actions">
+          <a class="btn btn-light" href="/catalog/">Explore the range</a>
+          <a class="btn btn-ghost" href="/auth/register.html">Create an account</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="lines-title">
+      <div class="section-head">
+        <div>
+          <h2 id="lines-title">Three lines.</h2>
+          <p>Pick a line, or look through everything currently in stock.</p>
+        </div>
+      </div>
+      <div class="lines" id="line-list"></div>
+    </section>
+
+    <section class="wrap wrap-follow" aria-labelledby="range-title">
+      <div class="section-head">
+        <div>
+          <h2 id="range-title">In stock now.</h2>
+          <p>The figure on the piece is the figure you pay.</p>
+        </div>
+        <a href="/catalog/">View the full range</a>
+      </div>
+      <div class="range-grid" id="product-list"></div>
+    </section>
+
+    <section class="wrap wrap-follow">
+      <div class="notes">
+        <article>
+          <small>01</small>
+          <h3>Campus pickup</h3>
+          <p>The store is for people on campus. No courier, no delivery fee.</p>
+        </article>
+        <article>
+          <small>02</small>
+          <h3>Plain prices</h3>
+          <p>BHD, shown in full. What you see on the piece is what is charged.</p>
+        </article>
+        <article>
+          <small>03</small>
+          <h3>Counted stock</h3>
+          <p>Each piece shows how many are left before you add it.</p>
+        </article>
+      </div>
     </section>
   </main>
-  <script src="app.js"></script>
+  <footer class="foot">
+    <div class="foot-grid">
+      <div>
+        <strong>Campus</strong>
+        <p>A university store for the term. Five pieces, three lines.</p>
+      </div>
+      <div>
+        <strong>Range</strong>
+        <a href="/catalog/">All pieces</a>
+        <a href="/catalog/?category=1">Stationery</a>
+        <a href="/catalog/?category=2">Electronics</a>
+        <a href="/catalog/?category=3">Books</a>
+      </div>
+      <div>
+        <strong>Account</strong>
+        <a href="/auth/login.html">Sign in</a>
+        <a href="/auth/register.html">Create account</a>
+      </div>
+      <div>
+        <strong>Course</strong>
+        <p>ITCS333 group project. Sample catalogue, not a live shop.</p>
+      </div>
+    </div>
+    <div class="legal">
+      <span>Campus Marketplace</span>
+      <span>Photography from Unsplash, used as product reference.</span>
+    </div>
+  </footer>
+  <script src="/app.js"></script>
+  <script src="/js/media.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/range.js"></script>
 </body>
 </html>

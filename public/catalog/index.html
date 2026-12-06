@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The range — Campus</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body data-page="catalog">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="utility">
+      <span>Campus pickup</span>
+      <span>A short range for the term</span>
+    </div>
+    <div class="nav">
+      <a class="brand" href="/"><span class="roundel" aria-hidden="true"></span>Campus</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav class="nav-links" id="nav-links">
+        <a href="/">Home</a>
+        <a href="/catalog/" aria-current="page">The range</a>
+        <a href="/catalog/?category=1">Stationery</a>
+        <a href="/catalog/?category=2">Electronics</a>
+        <a href="/catalog/?category=3">Books</a>
+      </nav>
+      <div class="nav-account" id="nav-account">
+        <a href="/auth/login.html">Sign in</a>
+      </div>
+    </div>
+  </header>
+  <div id="error-banner" class="error-banner" role="alert"></div>
+  <main id="main" class="wrap">
+    <div class="page-title">
+      <h1>The range.</h1>
+      <p>Filter by line, or search by name. Stock is the count still on the shelf.</p>
+    </div>
+    <div class="filters">
+      <div class="filter-row" id="filter-row">
+        <button type="button" data-category="" aria-pressed="true">All</button>
+        <button type="button" data-category="1">Stationery</button>
+        <button type="button" data-category="2">Electronics</button>
+        <button type="button" data-category="3">Books</button>
+      </div>
+      <form class="search" id="search-form" role="search">
+        <label class="vh" for="q">Search the range</label>
+        <input id="q" name="q" type="search" placeholder="Search the range" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+    <div class="range-grid" id="product-list"></div>
+  </main>
+  <footer class="foot">
+    <div class="foot-grid">
+      <div>
+        <strong>Campus</strong>
+        <p>A university store for the term. Five pieces, three lines.</p>
+      </div>
+      <div>
+        <strong>Range</strong>
+        <a href="/catalog/">All pieces</a>
+        <a href="/catalog/?category=1">Stationery</a>
+        <a href="/catalog/?category=2">Electronics</a>
+        <a href="/catalog/?category=3">Books</a>
+      </div>
+      <div>
+        <strong>Account</strong>
+        <a href="/auth/login.html">Sign in</a>
+        <a href="/auth/register.html">Create account</a>
+      </div>
+      <div>
+        <strong>Course</strong>
+        <p>ITCS333 group project. Sample catalogue, not a live shop.</p>
+      </div>
+    </div>
+    <div class="legal">
+      <span>Campus Marketplace</span>
+      <span>Photography from Unsplash, used as product reference.</span>
+    </div>
+  </footer>
+  <script src="/app.js"></script>
+  <script src="/js/media.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/range.js"></script>
+</body>
+</html>
