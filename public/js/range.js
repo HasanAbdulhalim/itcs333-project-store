@@ -1,10 +1,10 @@
 'use strict';
 
 function pieceCard(product) {
-  const src = PRODUCT_MEDIA[product.id] || '';
+  const src = productImage(product);
   const image = src
     ? '<img src="' + src + '" alt="">'
-    : '';
+    : tileFallback(product.name, product.category_id);
   return (
     '<a class="piece" href="/catalog/product.html?id=' + encodeURIComponent(product.id) + '">' +
       '<div class="piece-media">' + image + '</div>' +
@@ -16,7 +16,7 @@ function pieceCard(product) {
   );
 }
 
-async function loadProductList(list, categoryId, q) {
+async function loadProductList(list, categoryId, q, featured) {
   if (!list) return;
   const params = new URLSearchParams();
   if (categoryId) params.set('category_id', String(categoryId));
@@ -28,7 +28,8 @@ async function loadProductList(list, categoryId, q) {
     return;
   }
   const body = await readJson(res);
-  const rows = Array.isArray(body.data) ? body.data : [];
+  let rows = Array.isArray(body.data) ? body.data : [];
+  if (featured) rows = rows.filter((product) => PRODUCT_MEDIA[Number(product.id)]);
   if (!rows.length) {
     list.innerHTML = '<p class="quiet">Nothing in the range matches that.</p>';
     return;
@@ -57,7 +58,7 @@ async function mountHome() {
       }).join('');
     }
   }
-  await loadProductList(list, '', '');
+  await loadProductList(list, '', '', true);
 }
 
 function mountCatalog() {

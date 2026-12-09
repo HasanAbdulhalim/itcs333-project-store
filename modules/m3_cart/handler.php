@@ -79,11 +79,43 @@ if ($method === 'POST' && $rest === '') {
         send_error(422, 'VALIDATION', ['fields' => ['qty' => 'must be >= 1']]);
     }
 
-    $stmt = $pdo->prepare('SELECT id, price FROM products WHERE id = ?');
+    $stmt = $pdo->prepare('SELECT id, price, stock FROM products WHERE id = ?');
     $stmt->execute([$productId]);
     $product = $stmt->fetch();
     if (!$product) {
         send_error(404, 'PRODUCT_NOT_FOUND');
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT id, qty FROM cart_items WHERE user_id = ? AND product_id = ? ORDER BY id'
+    );
+    $stmt->execute([$userId, $productId]);
+    $existing = $stmt->fetchAll();
+    $already = 0;
+    foreach ($existing as $line) {
+        $already += (int) $line['qty'];
+    }
+    if ($already + $qty > (int) $product['stock']) {
+        send_error(409, 'INSUFFICIENT_STOCK', ['product_id' => $productId]);
+    }
+
+    if ($existing) {
+        $id = (int) $existing[0]['id'];
+        $qty = $already + $qty;
+        $stmt = $pdo->prepare('UPDATE cart_items SET qty = ? WHERE id = ? AND user_id = ?');
+        $stmt->execute([$qty, $id, $userId]);
+        if (count($existing) > 1) {
+            $stmt = $pdo->prepare(
+                'DELETE FROM cart_items WHERE user_id = ? AND product_id = ? AND id <> ?'
+            );
+            $stmt->execute([$userId, $productId, $id]);
+        }
+        send_json(200, m3_cart_line([
+            'id' => $id,
+            'product_id' => $productId,
+            'qty' => $qty,
+            'price' => $product['price'],
+        ]));
     }
 
     $id = db_insert_and_get_id($pdo, 'cart_items', [
@@ -111,7 +143,7 @@ if ($method === 'PATCH' && preg_match('#^/(\d+)$#', $rest, $match)) {
     }
 
     $stmt = $pdo->prepare(
-        'SELECT c.id, c.product_id, p.price
+        'SELECT c.id, c.product_id, p.price, p.stock
          FROM cart_items c
          JOIN products p ON p.id = c.product_id
          WHERE c.id = ? AND c.user_id = ?'
@@ -120,6 +152,17 @@ if ($method === 'PATCH' && preg_match('#^/(\d+)$#', $rest, $match)) {
     $row = $stmt->fetch();
     if (!$row) {
         send_error(404, 'NOT_FOUND');
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT COALESCE(SUM(qty), 0) AS qty
+         FROM cart_items
+         WHERE user_id = ? AND product_id = ? AND id <> ?'
+    );
+    $stmt->execute([$userId, $row['product_id'], $id]);
+    $other = (int) $stmt->fetch()['qty'];
+    if ($other + $qty > (int) $row['stock']) {
+        send_error(409, 'INSUFFICIENT_STOCK', ['product_id' => (int) $row['product_id']]);
     }
 
     $stmt = $pdo->prepare('UPDATE cart_items SET qty = ? WHERE id = ? AND user_id = ?');

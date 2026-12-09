@@ -1,0 +1,10 @@
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^api(?:/|$) api.php [L,QSA]
+</IfModule>
+
+<IfModule php_module>
+  php_value auto_prepend_file "xampp-env.php"
+</IfModule>

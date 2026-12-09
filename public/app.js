@@ -16,7 +16,7 @@ function hideBanner() {
 }
 
 async function apiFetch(path, options) {
-  const opts = Object.assign({ credentials: 'same-origin' }, options || {});
+  const opts = Object.assign({ credentials: 'same-origin', cache: 'no-store' }, options || {});
   try {
     const res = await fetch(path, opts);
     if (res.status === 503) {

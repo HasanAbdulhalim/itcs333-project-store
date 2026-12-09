@@ -14,7 +14,7 @@ $method= http_method();
 $pdo= db();
 $userId= $_SESSION['user_id'] ?? null;
 if ($userId === null) {
-    send_error(401, 'UNAUTHORIZED');
+    send_error(401, 'AUTH_REQUIRED');
 }
 $stmt= $pdo->prepare('SELECT id, is_admin FROM users WHERE id= ?');
 $stmt->execute([(int) $userId]);
@@ -35,7 +35,7 @@ if($method === 'POST' && $rest === '/products') {
     if ($name === '') {
         $fields['name'] = 'required';
     }
-    else if (mb_strlen($name) > 100) {
+    else if (admin_text_length($name) > 100) {
         $fields['name'] = 'name must not exceed 100 characters';
     }
     if (!is_numeric($price) ||  $price < 0) {
@@ -58,6 +58,7 @@ if($method === 'POST' && $rest === '/products') {
         send_error(422, 'VALIDATION', ['fields' => $fields]);
     }
     $id= db_insert_and_get_id($pdo, 'products', ['category_id' => (int) $categoryId, 'name' => $name, 'price' => (float) $price, 'stock' => (int) $stock]);
+    admin_log_write($pdo, (int) $userId, 'create product ' . $id);
     $stmt= $pdo->prepare('SELECT id, category_id, name, price, stock FROM products WHERE id= ?');
     $stmt->execute([$id]);
     $product= $stmt->fetch();
@@ -83,7 +84,7 @@ else if($method === 'PUT' && preg_match('#^/products/([^/]+)$#', $rest, $matches
     if ($name === '') {
         $fields['name'] = 'required';
     }
-    else if (mb_strlen($name) > 100) {
+    else if (admin_text_length($name) > 100) {
         $fields['name'] = 'name must not exceed 100 characters';
     }
     if (!is_numeric($price) ||  $price < 0) {
@@ -107,6 +108,7 @@ else if($method === 'PUT' && preg_match('#^/products/([^/]+)$#', $rest, $matches
     }
     $stmt= $pdo->prepare('UPDATE products SET category_id= ?, name= ?, price= ?, stock= ? WHERE id= ?');
     $stmt->execute([(int) $categoryId, $name, (float) $price, (int) $stock, $id]);
+    admin_log_write($pdo, (int) $userId, 'update product ' . $id);
     $stmt= $pdo->prepare('SELECT id, category_id, name, price, stock FROM products WHERE id= ?');
     $stmt->execute([$id]);
     $product= $stmt->fetch();
@@ -122,8 +124,22 @@ else if($method === 'DELETE' && preg_match('#^/products/([^/]+)$#', $rest, $matc
     if ($stmt->fetch() === false) {
         send_error(404, 'NOT_FOUND');
     }
-    $stmt= $pdo->prepare('DELETE FROM products WHERE id= ?');
+    $stmt= $pdo->prepare('SELECT id FROM order_items WHERE product_id = ?');
     $stmt->execute([$id]);
+    $ordered = $stmt->fetch();
+    $stmt= $pdo->prepare('SELECT id FROM cart_items WHERE product_id = ?');
+    $stmt->execute([$id]);
+    $inCart = $stmt->fetch();
+    if ($ordered !== false || $inCart !== false) {
+        send_error(409, 'IN_USE', ['product_id' => $id]);
+    }
+    try {
+        $stmt= $pdo->prepare('DELETE FROM products WHERE id= ?');
+        $stmt->execute([$id]);
+    } catch (PDOException $e) {
+        send_error(409, 'IN_USE', ['product_id' => $id]);
+    }
+    admin_log_write($pdo, (int) $userId, 'delete product ' . $id);
     send_json(200, ['deleted' => true]);
 }
 else if($method === 'GET' && $rest === '/reports/sales') {
@@ -142,5 +158,22 @@ else if($method === 'GET' && $rest === '/reports/sales') {
     send_json(200, ['data' => $data, 'revenue' => (float)$revenue]);
 }
 else {
-    send_error(501, 'NOT_IMPLEMENTED', ['module' => 'm5_admin', 'rest' => $rest]);
+    send_error(404, 'NOT_FOUND');
+}
+
+function admin_text_length(string $value): int
+{
+    if (function_exists('mb_strlen')) {
+        return mb_strlen($value);
+    }
+    return strlen($value);
+}
+
+function admin_log_write(PDO $pdo, int $adminId, string $action): void
+{
+    db_insert_and_get_id($pdo, 'admin_log', [
+        'admin_id' => $adminId,
+        'action' => $action,
+        'created_at' => gmdate('Y-m-d\TH:i:s\Z'),
+    ]);
 }

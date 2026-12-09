@@ -11,7 +11,7 @@ async function mountProduct() {
 
   const id = new URLSearchParams(window.location.search).get('id');
   if (!id) {
-    root.innerHTML = '<p class="quiet">Choose a piece from the range.</p>';
+    root.innerHTML = '<div class="empty"><h1>Choose a piece.</h1><p>Open something from the range to see it here.</p><a class="btn btn-line" href="/catalog/">Back to the range</a></div>';
     return;
   }
 
@@ -25,7 +25,7 @@ async function mountProduct() {
     return;
   }
   if (productRes.status === 404) {
-    root.innerHTML = '<p class="quiet">This piece is not in the range. <a href="/catalog/">Back to the range</a></p>';
+    root.innerHTML = '<div class="empty"><h1>Not in the range.</h1><p>This piece is not part of the store.</p><a class="btn btn-line" href="/catalog/">Back to the range</a></div>';
     return;
   }
 
@@ -37,8 +37,10 @@ async function mountProduct() {
     if (match) categoryName = match.name;
   }
 
-  const src = PRODUCT_MEDIA[product.id] || '';
-  const photo = src ? '<img src="' + src + '" alt="' + escapeHtml(product.name) + '">' : '';
+  const src = productImage(product);
+  const photo = src
+    ? '<img src="' + src + '" alt="' + escapeHtml(product.name) + '">'
+    : tileFallback(product.name, product.category_id);
   const ref = String(product.id).padStart(2, '0');
   const unavailable = Number(product.stock) <= 0;
 
@@ -84,7 +86,7 @@ async function mountProduct() {
     }
     if (res.status === 201) {
       note.style.color = '#1a1a1a';
-      note.textContent = 'Added to your cart.';
+      note.innerHTML = 'Added. <a href="/cart/">Review the cart</a>';
       return;
     }
     const body = await readJson(res);
