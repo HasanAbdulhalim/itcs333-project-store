@@ -5,11 +5,9 @@
 |---|---|---|
 | 202203753 | | m1_auth |
 | 202203753 | | m2_catalog |
-| | mohammeebrahim | m3_cart |
+| 202405434 | | m3_cart |
 | 202203753 | | m4_orders |
 |  | | m5_admin |
-
-The cart module was committed by `mohammeebrahim`. That student's ID is not in the repository, so it is left blank rather than guessed. Account, catalog, orders, and the admin handler commit are under student 202203753.
 
 ## Weekly contribution log (optional)
 | Week | Student | What I did (module, files, PRs) |
