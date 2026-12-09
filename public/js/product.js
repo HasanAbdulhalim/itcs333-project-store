@@ -84,7 +84,7 @@ async function mountProduct() {
       window.location.href = '/auth/login.html?next=' + encodeURIComponent(safeNext(next));
       return;
     }
-    if (res.status === 201) {
+    if (res.ok) {
       note.style.color = '#1a1a1a';
       note.innerHTML = 'Added. <a href="/cart/">Review the cart</a>';
       return;
