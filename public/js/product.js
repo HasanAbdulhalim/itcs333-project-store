@@ -8,6 +8,11 @@ function safeNext(raw) {
 async function mountProduct() {
   const root = document.getElementById('product-root');
   if (!root) return;
+  if (root.productAbort) root.productAbort.abort();
+  const controller = new AbortController();
+  root.productAbort = controller;
+  const mountId = Number(root.dataset.mountId || 0) + 1;
+  root.dataset.mountId = String(mountId);
 
   const id = new URLSearchParams(window.location.search).get('id');
   if (!id) {
@@ -16,9 +21,13 @@ async function mountProduct() {
   }
 
   const [productRes, categoryRes] = await Promise.all([
-    apiFetch('/api/catalog/products/' + encodeURIComponent(id)),
-    apiFetch('/api/catalog/categories')
+    apiFetch('/api/catalog/products/' + encodeURIComponent(id) + '?ts=' + Date.now(), {
+      signal: controller.signal,
+      headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+    }),
+    apiFetch('/api/catalog/categories', { signal: controller.signal })
   ]);
+  if (Number(root.dataset.mountId) !== mountId) return;
 
   if (!productRes) {
     root.innerHTML = '<p class="quiet">This piece cannot be loaded right now.</p>';
@@ -30,6 +39,7 @@ async function mountProduct() {
   }
 
   const product = await readJson(productRes);
+  if (Number(root.dataset.mountId) !== mountId) return;
   let categoryName = 'Range';
   if (categoryRes && categoryRes.ok) {
     const cats = await readJson(categoryRes);
@@ -96,6 +106,28 @@ async function mountProduct() {
     }
     note.textContent = 'Could not add this piece.';
   });
+
+  window.setTimeout(async () => {
+    if (Number(root.dataset.mountId) !== mountId) return;
+    const res = await apiFetch('/api/catalog/products/' + encodeURIComponent(id) + '?verify=' + Date.now(), {
+      cache: 'reload',
+      signal: controller.signal,
+      headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+    });
+    if (!res || !res.ok || Number(root.dataset.mountId) !== mountId) return;
+    const latest = await readJson(res);
+    const rows = root.querySelectorAll('.specs tr');
+    const availableRow = Array.from(rows).find((row) => row.querySelector('th')?.textContent === 'Available');
+    const available = availableRow ? availableRow.querySelector('td') : null;
+    if (available) available.textContent = String(latest.stock);
+    const unavailable = Number(latest.stock) <= 0;
+    const qty = document.getElementById('qty');
+    const button = form.querySelector('button[type="submit"]');
+    if (qty) qty.disabled = unavailable;
+    if (button) button.disabled = unavailable;
+  }, 350);
 }
 
-document.addEventListener('DOMContentLoaded', mountProduct);
+document.addEventListener('DOMContentLoaded', () => {
+  window.setTimeout(mountProduct, 150);
+});

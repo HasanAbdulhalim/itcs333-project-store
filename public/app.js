@@ -25,6 +25,7 @@ async function apiFetch(path, options) {
     }
     return res;
   } catch (e) {
+    if (e && e.name === 'AbortError') return null;
     showBanner('A service is unreachable. Some features may not work.');
     return null;
   }

@@ -76,6 +76,8 @@ async function mountOrder() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (document.body.dataset.page === 'orders') mountOrders();
-  if (document.body.dataset.page === 'order') mountOrder();
+  window.setTimeout(() => {
+    if (document.body.dataset.page === 'orders') mountOrders();
+    if (document.body.dataset.page === 'order') mountOrder();
+  }, 150);
 });

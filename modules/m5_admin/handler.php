@@ -2,14 +2,11 @@
 declare(strict_types=1);
 
 /**
- * ITCS333 Project starter — m5_admin handler (module under construction).
- * Implement the endpoints in contracts/ for your module.
- * The routing context is in $GLOBALS['__route'] ('area', 'rest', 'uri').
- * Use db() from src/db.php and the helpers in src/http.php.
+ * m5_admin — product management and sales reporting.
+ * Contract: contracts/admin.md
  */
 
 $rest = $GLOBALS['__route']['rest'] ?? '';
-// TODO: implement your module's endpoints here (see contracts/).
 $method= http_method();
 $pdo= db();
 $userId= $_SESSION['user_id'] ?? null;
@@ -80,6 +77,7 @@ else if($method === 'PUT' && preg_match('#^/products/([^/]+)$#', $rest, $matches
     $name= trim((string) ($body['name'] ?? ''));
     $price= $body['price'] ?? null;
     $stock= $body['stock'] ?? 0;
+    $stockDelta= $body['stock_delta'] ?? null;
     $fields= [];
     if ($name === '') {
         $fields['name'] = 'required';
@@ -90,7 +88,10 @@ else if($method === 'PUT' && preg_match('#^/products/([^/]+)$#', $rest, $matches
     if (!is_numeric($price) ||  $price < 0) {
         $fields['price'] = 'price must be a non-negative number';
     }
-    if(filter_var($stock, FILTER_VALIDATE_INT) === false || $stock < 0) {
+    if ($stockDelta !== null && (filter_var($stockDelta, FILTER_VALIDATE_INT) === false || $stockDelta < 1)) {
+        $fields['stock_delta'] = 'stock_delta must be a positive integer';
+    }
+    if ($stockDelta === null && (filter_var($stock, FILTER_VALIDATE_INT) === false || $stock < 0)) {
         $fields['stock'] = 'stock must be a non-negative integer';
     }
     if(filter_var($categoryId, FILTER_VALIDATE_INT) === false || $categoryId < 1) {
@@ -106,8 +107,13 @@ else if($method === 'PUT' && preg_match('#^/products/([^/]+)$#', $rest, $matches
     if (!empty($fields)) {
         send_error(422, 'VALIDATION', ['fields' => $fields]);
     }
-    $stmt= $pdo->prepare('UPDATE products SET category_id= ?, name= ?, price= ?, stock= ? WHERE id= ?');
-    $stmt->execute([(int) $categoryId, $name, (float) $price, (int) $stock, $id]);
+    if ($stockDelta !== null) {
+        $stmt= $pdo->prepare('UPDATE products SET category_id= ?, name= ?, price= ?, stock= stock + ? WHERE id= ?');
+        $stmt->execute([(int) $categoryId, $name, (float) $price, (int) $stockDelta, $id]);
+    } else {
+        $stmt= $pdo->prepare('UPDATE products SET category_id= ?, name= ?, price= ?, stock= ? WHERE id= ?');
+        $stmt->execute([(int) $categoryId, $name, (float) $price, (int) $stock, $id]);
+    }
     admin_log_write($pdo, (int) $userId, 'update product ' . $id);
     $stmt= $pdo->prepare('SELECT id, category_id, name, price, stock FROM products WHERE id= ?');
     $stmt->execute([$id]);
